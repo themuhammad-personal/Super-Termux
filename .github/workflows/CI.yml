@@ -43,7 +43,8 @@ jobs:
       - name: 读取版本号
         id: version
         run: |
-          VERSION=$(grep -m1 -oP 'versionName\s+"\K[^"]+' app/build.gradle)
+          # 只匹配真正生效的 versionName，跳过注释行（如 // versionName "0.118.0"）
+          VERSION=$(grep -oP '^[[:space:]]*versionName[[:space:]]+"\K[^"]+' app/build.gradle | head -n1)
           if [ -z "$VERSION" ]; then
             echo "无法从 app/build.gradle 读取 versionName" >&2
             exit 1
