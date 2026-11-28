@@ -29,3 +29,89 @@ jobs:
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
 
+  publish:
+    needs: build
+    if: ${{ needs.build.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v6
+
+      - name: 读取版本号
+        id: version
+        run: |
+          VERSION=$(grep -m1 -oP 'versionName\s+"\K[^"]+' app/build.gradle)
+          if [ -z "$VERSION" ]; then
+            echo "无法从 app/build.gradle 读取 versionName" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: 下载 Release APK
+        uses: actions/download-artifact@v5
+        with:
+          pattern: ZeroTermux-Nightly_release_*
+          merge-multiple: true
+          path: release-assets
+
+      - name: 检查 APK
+        run: |
+          set -euo pipefail
+          ls -lh release-assets
+          COUNT=$(ls -1 release-assets/*.apk | wc -l)
+          echo "release APK 数量: $COUNT"
+          [ "$COUNT" -ge 5 ] || { echo "Release APK 不完整（期望 5 个）" >&2; exit 1; }
+
+      - name: 生成 Release 说明
+        run: |
+          set -euo pipefail
+          cat > RELEASE_NOTES.md <<EOF
+          ## ZeroTermux ${{ steps.version.outputs.version }} — Super-Termux build
+
+          由 GitHub Actions 从 \`${{ github.sha }}\` 自动构建并发布。
+
+          ### 下载
+
+          | 架构 | 文件 | 适用设备 |
+          | --- | --- | --- |
+          | arm64-v8a | \`ZeroTermux-${{ steps.version.outputs.version }}-release_arm64-v8a.apk\` | 绝大多数现代 Android 手机/平板 |
+          | armeabi-v7a | \`ZeroTermux-${{ steps.version.outputs.version }}-release_armeabi-v7a.apk\` | 32 位 ARM 老设备 |
+          | x86_64 | \`ZeroTermux-${{ steps.version.outputs.version }}-release_x86_64.apk\` | 64 位 x86 模拟器 |
+          | x86 | \`ZeroTermux-${{ steps.version.outputs.version }}-release_x86.apk\` | 32 位 x86 模拟器 |
+          | universal | \`ZeroTermux-${{ steps.version.outputs.version }}-release_universal.apk\` | 全架构通用（体积最大） |
+
+          ### 说明
+
+          - 本仓库是 [ZeroTermux](https://github.com/hanxinhao000/ZeroTermux) 源码的镜像构建，源码与构建脚本保持原样。
+          - APK 使用仓库内置的 \`phone.jks\` 签名（未配置自定义签名密钥）。因为签名与应用包名 \`com.termux\` 与其他 Termux 分支相同，安装前请先卸载设备上已存在的其他 Termux 分支，否则会出现签名冲突。
+          - Debug 版本不在此 Release 中，可在对应 Actions 运行的 Artifacts 里下载。
+
+          完整运行记录: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EOF
+          cat RELEASE_NOTES.md
+
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          TITLE="ZeroTermux $VERSION (Super-Termux)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，更新资产与说明"
+            gh release upload "$TAG" release-assets/*.apk --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
+          else
+            echo "创建 Release $TAG"
+            gh release create "$TAG" release-assets/*.apk \
+              --title "$TITLE" \
+              --notes-file RELEASE_NOTES.md \
+              --target "$GITHUB_SHA" \
+              --latest
+          fi
+          gh release view "$TAG"
