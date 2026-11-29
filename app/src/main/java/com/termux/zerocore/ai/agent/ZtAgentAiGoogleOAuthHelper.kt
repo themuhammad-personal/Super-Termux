@@ -18,6 +18,7 @@ object ZtAgentAiGoogleOAuthHelper {
             val uri = URI(endpoint.trim())
             uri.scheme.equals("https", ignoreCase = true) &&
                 uri.host.equals(VERTEX_HOST, ignoreCase = true) &&
+                (uri.port == -1 || uri.port == 443) &&
                 uri.userInfo == null &&
                 uri.query == null &&
                 uri.fragment == null &&
