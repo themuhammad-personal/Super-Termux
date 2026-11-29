@@ -214,10 +214,53 @@ class ZtAgentAiChatClient(
             .put("messages", arr)
             .put("stream", stream)
         if (tools != null && tools.length() > 0) {
-            body.put("tools", tools)
+            val requestTools = if (config.provider == ZtAgentAiProvider.GOOGLE_VERTEX) {
+                normalizeVertexTools(tools)
+            } else {
+                tools
+            }
+            body.put("tools", requestTools)
             body.put("tool_choice", "auto")
         }
         return body.toString()
+    }
+
+    /**
+     * Vertex AI's OpenAPI-compatible function schema requires uppercase type names.
+     * The existing API providers keep the original OpenAI-style JSON Schema payload.
+     */
+    private fun normalizeVertexTools(tools: JSONArray): JSONArray {
+        val normalized = JSONArray()
+        for (index in 0 until tools.length()) {
+            val tool = JSONObject(tools.getJSONObject(index).toString())
+            val parameters = tool.optJSONObject("function")?.optJSONObject("parameters")
+            if (parameters != null) normalizeVertexSchema(parameters)
+            normalized.put(tool)
+        }
+        return normalized
+    }
+
+    private fun normalizeVertexSchema(schema: JSONObject) {
+        val type = schema.optString("type")
+        if (type.isNotBlank()) schema.put("type", type.uppercase(java.util.Locale.ROOT))
+
+        val properties = schema.optJSONObject("properties")
+        if (properties != null) {
+            val keys = properties.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val child = properties.optJSONObject(key) ?: continue
+                normalizeVertexSchema(child)
+            }
+        }
+
+        val items = schema.optJSONArray("items")
+        if (items != null) {
+            for (index in 0 until items.length()) {
+                val child = items.optJSONObject(index) ?: continue
+                normalizeVertexSchema(child)
+            }
+        }
     }
 
     private fun messageToJson(msg: ChatMessage): JSONObject {
