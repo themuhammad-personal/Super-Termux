@@ -48,8 +48,14 @@ object ZtAgentAiOAuthTokenStore {
             clear(context)
             return null
         }
-        val cipherText = prefs.getString(CIPHER_KEY, null) ?: return null.also { clear(context) }
-        val ivText = prefs.getString(IV_KEY, null) ?: return null.also { clear(context) }
+        val cipherText = prefs.getString(CIPHER_KEY, null) ?: run {
+            clear(context)
+            return null
+        }
+        val ivText = prefs.getString(IV_KEY, null) ?: run {
+            clear(context)
+            return null
+        }
         return try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             val iv = Base64.decode(ivText, Base64.NO_WRAP)
