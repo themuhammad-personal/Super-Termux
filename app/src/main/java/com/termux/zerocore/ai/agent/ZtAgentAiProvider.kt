@@ -4,9 +4,10 @@ object ZtAgentAiProvider {
     const val DEEPSEEK = "deepseek"
     const val OPENAI = "openai"
     const val GOOGLE = "google"
+    const val GOOGLE_VERTEX = "google_vertex"
     const val CUSTOM = "custom"
 
-    val ALL = listOf(DEEPSEEK, OPENAI, GOOGLE, CUSTOM)
+    val ALL = listOf(DEEPSEEK, OPENAI, GOOGLE, GOOGLE_VERTEX, CUSTOM)
 
     data class Defaults(
         val apiUrl: String,
@@ -23,6 +24,11 @@ object ZtAgentAiProvider {
         GOOGLE -> Defaults(
             apiUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
             model = "gemini-2.0-flash",
+            apiFormat = "openai"
+        )
+        GOOGLE_VERTEX -> Defaults(
+            apiUrl = "https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/openapi/chat/completions",
+            model = "google/gemini-3.8-flash",
             apiFormat = "openai"
         )
         CUSTOM -> Defaults(
