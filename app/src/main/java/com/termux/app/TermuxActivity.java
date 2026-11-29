@@ -482,6 +482,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
     @Override
     public void onDestroy() {
+        if (mAiAgentPanelHelper != null) {
+            mAiAgentPanelHelper.onHostDestroyed();
+            mAiAgentPanelHelper = null;
+        }
         super.onDestroy();
 
         Logger.logDebug(LOG_TAG, "onDestroy");
