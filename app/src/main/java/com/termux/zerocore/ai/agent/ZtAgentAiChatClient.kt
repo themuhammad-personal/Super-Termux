@@ -54,6 +54,30 @@ class ZtAgentAiChatClient(
 
     private var activeCall: Call? = null
 
+    private fun configurationError(): String? {
+        if (config.provider == ZtAgentAiProvider.GOOGLE_VERTEX) {
+            if (!ZtAgentAiGoogleOAuthHelper.isValidVertexEndpoint(config.apiUrl)) {
+                return "Set a valid Google Cloud Vertex AI endpoint URL. Replace PROJECT_ID with your Google Cloud project ID."
+            }
+            if (config.model.isBlank()) return "Choose a Vertex AI model."
+            if (config.bearerToken.isBlank()) {
+                return "Google Cloud authorization is missing or expired. Reconnect Google Cloud in AI settings."
+            }
+            return null
+        }
+        if (config.apiUrl.isBlank() || config.apiKey.isBlank() || config.model.isBlank()) {
+            return ZtLocaleStrings.getString(com.termux.R.string.zt_ai_agent_not_configured)
+        }
+        return null
+    }
+
+    private fun authorizationToken(): String =
+        if (config.provider == ZtAgentAiProvider.GOOGLE_VERTEX) {
+            config.bearerToken.trim()
+        } else {
+            config.apiKey.trim()
+        }
+
     fun cancel() {
         activeCall?.cancel()
         activeCall = null
@@ -63,19 +87,15 @@ class ZtAgentAiChatClient(
         messages: List<ChatMessage>,
         tools: JSONArray?
     ): CompletionResult {
-        if (config.apiUrl.isBlank() || config.apiKey.isBlank() || config.model.isBlank()) {
-            return CompletionResult(
-                content = null,
-                toolCalls = emptyList(),
-                error = ZtLocaleStrings.getString(com.termux.R.string.zt_ai_agent_not_configured)
-            )
+        configurationError()?.let { error ->
+            return CompletionResult(content = null, toolCalls = emptyList(), error = error)
         }
         return try {
             val bodyJson = buildRequestBody(messages, stream = false, tools = tools)
             val body = bodyJson.toRequestBody(JSON_MEDIA_TYPE)
             val request = Request.Builder()
                 .url(config.apiUrl.trim())
-                .addHeader("Authorization", "Bearer ${config.apiKey.trim()}")
+                .addHeader("Authorization", "Bearer ${authorizationToken()}")
                 .addHeader("Content-Type", "application/json")
                 .post(body)
                 .build()
@@ -101,9 +121,9 @@ class ZtAgentAiChatClient(
     }
 
     fun chat(messages: List<ChatMessage>, stream: Boolean, listener: Listener) {
-        if (config.apiUrl.isBlank() || config.apiKey.isBlank() || config.model.isBlank()) {
+        configurationError()?.let { error ->
             UUtils.getHandler().post {
-                listener.onError(ZtLocaleStrings.getString(com.termux.R.string.zt_ai_agent_not_configured))
+                listener.onError(error)
                 listener.onComplete("")
             }
             return
