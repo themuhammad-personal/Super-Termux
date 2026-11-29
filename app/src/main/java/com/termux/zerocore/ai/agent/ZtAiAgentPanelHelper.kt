@@ -51,6 +51,14 @@ class ZtAiAgentPanelHelper(
     private val input: EditText = panelHost.findViewById(R.id.ai_agent_panel_input)
     private val sendButton: TextView = panelHost.findViewById(R.id.ai_agent_panel_send)
     private val panelStopBar: View? = panelHost.findViewById(R.id.ai_agent_panel_stop_bar)
+    private val agentContent: View = panelHost.findViewById(R.id.ai_agent_panel_content)
+    private val webChatContainer: FrameLayout = panelHost.findViewById(R.id.ai_web_chat_container)
+    private val agentModeTab: TextView = panelHost.findViewById(R.id.ai_panel_mode_agent)
+    private val webModeTab: TextView = panelHost.findViewById(R.id.ai_panel_mode_web)
+    private val webChat = ZtAiWebChatController(panelCard.context, webChatContainer)
+    private var isWebMode = panelCard.context
+        .getSharedPreferences("zt_ai_web_chat", Context.MODE_PRIVATE)
+        .getBoolean("web_mode", false)
 
     private val conversationHistory = ZtAgentAiChatStore.load()
     private var chatClient: ZtAgentAiChatClient? = null
@@ -87,6 +95,10 @@ class ZtAiAgentPanelHelper(
         topRunningBanner ?: hostActivity.findViewById(R.id.ai_agent_running_banner)
 
     init {
+        agentModeTab.setOnClickListener { setWebMode(false) }
+        webModeTab.setOnClickListener { setWebMode(true) }
+        applyWebModeUi()
+
         panelHost.findViewById<View>(R.id.ai_agent_panel_skills).setOnClickListener {
             openSkillsPage()
         }
@@ -623,18 +635,54 @@ class ZtAiAgentPanelHelper(
         input.isClickable = true
     }
 
-    fun isVisible(): Boolean = isPanelShown && panelHost.visibility == View.VISIBLE
+    fun isVisible(): Boolean =
+        isPanelShown && panelHost.visibility == View.VISIBLE && !isWebMode
+
+    private fun setWebMode(webMode: Boolean) {
+        if (isWebMode == webMode) return
+        isWebMode = webMode
+        panelCard.context.getSharedPreferences("zt_ai_web_chat", Context.MODE_PRIVATE)
+            .edit().putBoolean("web_mode", webMode).apply()
+        applyWebModeUi()
+        if (isPanelShown && panelHost.visibility == View.VISIBLE) {
+            if (webMode) {
+                hideInputKeyboard()
+                detachKeyboardListener()
+                webChat.onShown()
+            } else {
+                webChat.onHidden()
+                attachKeyboardListener()
+                scrollToBottomDelayed()
+            }
+        }
+        updateStopBarsVisibility()
+    }
+
+    private fun applyWebModeUi() {
+        agentContent.visibility = if (isWebMode) View.GONE else View.VISIBLE
+        webChatContainer.visibility = if (isWebMode) View.VISIBLE else View.GONE
+        agentModeTab.setTextColor(if (isWebMode) 0xFF9E9E9E.toInt() else android.graphics.Color.WHITE)
+        webModeTab.setTextColor(if (isWebMode) android.graphics.Color.WHITE else 0xFF9E9E9E.toInt())
+        agentModeTab.setBackgroundColor(if (isWebMode) android.graphics.Color.TRANSPARENT else 0xFF315F88.toInt())
+        webModeTab.setBackgroundColor(if (isWebMode) 0xFF315F88.toInt() else android.graphics.Color.TRANSPARENT)
+        if (isWebMode) webChat.initialize()
+    }
 
     /** 标记 AI 选项卡已展示/隐藏（由右侧栏切换调用）。 */
     fun setPanelTabVisible(visible: Boolean) {
         isPanelShown = visible
         if (visible) {
             panelHost.visibility = View.VISIBLE
-            attachKeyboardListener()
+            if (isWebMode) {
+                webChat.onShown()
+            } else {
+                attachKeyboardListener()
+                scrollToBottomDelayed()
+            }
             updateStopBarsVisibility()
-            scrollToBottomDelayed()
         } else {
             hideInputKeyboard()
+            webChat.onHidden()
             detachKeyboardListener()
             if (!isSending) {
                 pendingAssistantRow = null
