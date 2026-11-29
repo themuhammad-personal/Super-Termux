@@ -193,6 +193,11 @@ class ZtAgentAiSettingsActivity : BaseTitleActivity() {
     }
 
     private fun disconnectGoogleCloudVertex() {
+        // Remove the locally usable credential immediately, even if remote revocation is unavailable.
+        ZtAgentAiOAuthTokenStore.clear(applicationContext)
+        refreshVertexOAuthUi()
+        refreshStatus()
+
         val request = RevokeAccessRequest.builder()
             .setScopes(listOf(Scope(ZtAgentAiGoogleOAuthHelper.CLOUD_PLATFORM_SCOPE)))
             .build()
@@ -200,9 +205,6 @@ class ZtAgentAiSettingsActivity : BaseTitleActivity() {
             Identity.getAuthorizationClient(this)
                 .revokeAccess(request)
                 .addOnCompleteListener { task ->
-                    ZtAgentAiOAuthTokenStore.clear(applicationContext)
-                    refreshVertexOAuthUi()
-                    refreshStatus()
                     if (task.isSuccessful) {
                         Toast.makeText(this, R.string.zt_agent_ai_vertex_oauth_disconnected_toast, Toast.LENGTH_LONG).show()
                     } else {
@@ -214,9 +216,6 @@ class ZtAgentAiSettingsActivity : BaseTitleActivity() {
                     }
                 }
         } catch (e: Exception) {
-            ZtAgentAiOAuthTokenStore.clear(applicationContext)
-            refreshVertexOAuthUi()
-            refreshStatus()
             showGoogleAuthorizationError(e.localizedMessage ?: "Could not revoke Google authorization")
         }
     }
