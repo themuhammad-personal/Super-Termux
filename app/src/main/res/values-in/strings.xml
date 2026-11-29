@@ -2046,7 +2046,7 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="zt_agent_ai_vertex_oauth_status_connected">Token OAuth Google Cloud tersedia. Token akan kedaluwarsa; hubungkan ulang saat diminta.</string>
     <string name="zt_agent_ai_vertex_oauth_connect">Hubungkan akun Google</string>
     <string name="zt_agent_ai_vertex_oauth_disconnect">Putuskan akun Google</string>
-    <string name="zt_agent_ai_vertex_oauth_summary">Memerlukan Google Play services, klien OAuth Android yang terdaftar untuk paket dan sertifikat penandatanganan aplikasi ini, project Google Cloud dengan Vertex AI API aktif, serta izin ke project tersebut. Ganti PROJECT_ID pada URL endpoint di atas. Penggunaan Vertex AI dapat dikenai biaya.</string>
+    <string name="zt_agent_ai_vertex_oauth_summary">Memerlukan Google Play services, klien OAuth Android yang terdaftar untuk paket dan sertifikat penandatanganan aplikasi ini, project Google Cloud dengan Vertex AI API aktif, serta izin ke project tersebut. Ganti PROJECT_ID pada URL endpoint di bawah. Penggunaan Vertex AI dapat dikenai biaya.</string>
     <string name="zt_agent_ai_vertex_oauth_invalid_endpoint">Masukkan URL Vertex AI yang valid dan ganti PROJECT_ID sebelum menghubungkan.</string>
     <string name="zt_agent_ai_vertex_oauth_connected_toast">Google Cloud Vertex AI terhubung.</string>
     <string name="zt_agent_ai_vertex_oauth_disconnected_toast">Otorisasi Google Cloud diputuskan.</string>
