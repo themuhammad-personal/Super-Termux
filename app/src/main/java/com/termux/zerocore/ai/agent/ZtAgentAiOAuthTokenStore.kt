@@ -36,7 +36,7 @@ object ZtAgentAiOAuthTokenStore {
             .putString(IV_KEY, Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
             .putLong(
                 EXPIRY_KEY,
-                System.currentTimeMillis() + expiresInSeconds.coerceIn(60L, 86_400L) * 1000L
+                System.currentTimeMillis() + expiresInSeconds.coerceIn(1L, 86_400L) * 1000L
             )
             .apply()
     }
