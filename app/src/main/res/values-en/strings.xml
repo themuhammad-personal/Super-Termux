@@ -2041,4 +2041,15 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="zt_crash_history_not_found">Record not found or already deleted</string>
     <string name="zt_crash_history_thread">Thread: %1$s · Version: %2$s</string>
     <string name="zt_crash_history_detail_meta">Time: %1$s\nThread: %2$s\nVersion: %3$s\nException: %4$s\nMessage: %5$s</string>
+
+    <string name="zt_agent_ai_provider_google_vertex">Google Cloud Gemini (OAuth)</string>
+    <string name="zt_agent_ai_vertex_oauth_status_disconnected">Google Cloud is not connected. Connect an account with access to your Vertex AI project.</string>
+    <string name="zt_agent_ai_vertex_oauth_status_connected">Google Cloud OAuth token is available. It expires after a short time; reconnect when prompted.</string>
+    <string name="zt_agent_ai_vertex_oauth_connect">Connect Google account</string>
+    <string name="zt_agent_ai_vertex_oauth_disconnect">Disconnect Google account</string>
+    <string name="zt_agent_ai_vertex_oauth_summary">Requires Google Play services, an Android OAuth client registered for this app package/signing certificate, a Google Cloud project with Vertex AI API enabled, and permission to use that project. Replace PROJECT_ID in the endpoint URL above. Vertex AI usage may incur charges.</string>
+    <string name="zt_agent_ai_vertex_oauth_invalid_endpoint">Enter a valid Vertex AI URL and replace PROJECT_ID before connecting.</string>
+    <string name="zt_agent_ai_vertex_oauth_connected_toast">Google Cloud Vertex AI connected.</string>
+    <string name="zt_agent_ai_vertex_oauth_disconnected_toast">Google Cloud authorization disconnected.</string>
+    <string name="zt_agent_ai_vertex_oauth_failed">Google Cloud authorization failed: %1$s</string>
 </resources>
