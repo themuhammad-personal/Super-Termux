@@ -661,6 +661,10 @@ class ZtAiAgentPanelHelper(
     private fun applyWebModeUi() {
         agentContent.visibility = if (isWebMode) View.GONE else View.VISIBLE
         webChatContainer.visibility = if (isWebMode) View.VISIBLE else View.GONE
+        panelHost.findViewById<View>(R.id.ai_agent_panel_reset).visibility =
+            if (isWebMode) View.GONE else View.VISIBLE
+        panelHost.findViewById<View>(R.id.ai_agent_panel_skills).visibility =
+            if (isWebMode) View.GONE else View.VISIBLE
         agentModeTab.setTextColor(if (isWebMode) 0xFF9E9E9E.toInt() else android.graphics.Color.WHITE)
         webModeTab.setTextColor(if (isWebMode) android.graphics.Color.WHITE else 0xFF9E9E9E.toInt())
         agentModeTab.setBackgroundColor(if (isWebMode) android.graphics.Color.TRANSPARENT else 0xFF315F88.toInt())
@@ -738,8 +742,8 @@ class ZtAiAgentPanelHelper(
      */
     private fun updateStopBarsVisibility() {
         val drawerOpen = isDrawerOpen?.invoke() == true
-        val showPanelBar = isSending && isPanelShown && drawerOpen
-        val showTopBar = isSending && (!isPanelShown || !drawerOpen)
+        val showPanelBar = isSending && isPanelShown && drawerOpen && !isWebMode
+        val showTopBar = isSending && (!isPanelShown || !drawerOpen || isWebMode)
         panelStopBar?.visibility = if (showPanelBar) View.VISIBLE else View.GONE
         val bar = runningBanner ?: return
         val apply = Runnable {
@@ -803,6 +807,12 @@ class ZtAiAgentPanelHelper(
     /** 打开 App 页面时仅收起软键盘，不中断进行中的 AI 对话 */
     fun minimizeForNavigation() {
         hideInputKeyboard()
+    }
+
+    /** Release the embedded browser when the hosting Activity is destroyed. */
+    fun onHostDestroyed() {
+        webChat.onDestroy()
+        detachKeyboardListener()
     }
 
     fun toggle(selectedText: String?) {
