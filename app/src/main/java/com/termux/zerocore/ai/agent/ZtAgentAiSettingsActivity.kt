@@ -37,6 +37,7 @@ class ZtAgentAiSettingsActivity : BaseTitleActivity() {
     private val vertexOAuthDisconnect by lazy { findViewById<Button>(R.id.agent_ai_vertex_oauth_disconnect) }
     private val providerCustom by lazy { findViewById<CardView>(R.id.agent_provider_custom) }
     private val apiUrlEdit by lazy { findViewById<EditText>(R.id.agent_ai_api_url) }
+    private val apiKeyCard by lazy { findViewById<CardView>(R.id.agent_ai_api_key_card) }
     private val apiKeyEdit by lazy { findViewById<EditText>(R.id.agent_ai_api_key) }
     private val apiKeyToggle by lazy { findViewById<ImageButton>(R.id.agent_ai_api_key_toggle) }
     private val modelEdit by lazy { findViewById<EditText>(R.id.agent_ai_model) }
@@ -325,6 +326,11 @@ class ZtAgentAiSettingsActivity : BaseTitleActivity() {
         val config = ZtAgentAiConfigHelper.loadActiveConfig()
         apiUrlEdit.setText(config.apiUrl)
         apiKeyEdit.setText(config.apiKey)
+        apiKeyCard.visibility = if (config.provider == ZtAgentAiProvider.GOOGLE_VERTEX) {
+            android.view.View.GONE
+        } else {
+            android.view.View.VISIBLE
+        }
         modelEdit.setText(config.model)
         systemPromptEdit.setText(config.systemPrompt)
         terminalSwitch.isChecked = ZtAgentAiConfigHelper.isTerminalEnabled()
