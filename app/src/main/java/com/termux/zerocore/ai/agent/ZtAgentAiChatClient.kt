@@ -137,7 +137,7 @@ class ZtAgentAiChatClient(
             val body = bodyJson.toRequestBody(JSON_MEDIA_TYPE)
             val request = Request.Builder()
                 .url(config.apiUrl.trim())
-                .addHeader("Authorization", "Bearer ${config.apiKey.trim()}")
+                .addHeader("Authorization", "Bearer ${authorizationToken()}")
                 .addHeader("Content-Type", "application/json")
                 .post(body)
                 .build()
