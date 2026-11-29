@@ -354,7 +354,8 @@
                 android:layout_marginTop="10dp"
                 app:cardBackgroundColor="@color/color_55000000"
                 app:cardCornerRadius="6dp"
-                app:cardElevation="0dp">
+                app:cardElevation="0dp"
+                android:id="@+id/agent_ai_api_key_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
