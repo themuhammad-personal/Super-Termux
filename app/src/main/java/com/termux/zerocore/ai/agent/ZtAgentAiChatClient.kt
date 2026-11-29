@@ -63,7 +63,7 @@ class ZtAgentAiChatClient(
                 return "Set a valid Google Cloud Vertex AI endpoint URL. Replace PROJECT_ID with your Google Cloud project ID."
             }
             if (config.model.isBlank()) return "Choose a Vertex AI model."
-            if (config.bearerToken.isBlank()) {
+            if (ZtAgentAiGoogleOAuthHelper.accessToken(UUtils.getContext()).isNullOrBlank()) {
                 return "Google Cloud authorization is missing or expired. Reconnect Google Cloud in AI settings."
             }
             return null
@@ -76,7 +76,7 @@ class ZtAgentAiChatClient(
 
     private fun authorizationToken(): String =
         if (config.provider == ZtAgentAiProvider.GOOGLE_VERTEX) {
-            config.bearerToken.trim()
+            ZtAgentAiGoogleOAuthHelper.accessToken(UUtils.getContext()).orEmpty()
         } else {
             config.apiKey.trim()
         }
