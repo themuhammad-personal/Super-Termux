@@ -47,6 +47,9 @@ class ZtAgentAiChatClient(
     )
 
     private val client = OkHttpClient.Builder()
+        // OAuth credentials are only sent to the validated Vertex endpoint; do not follow redirects.
+        .followRedirects(config.provider != ZtAgentAiProvider.GOOGLE_VERTEX)
+        .followSslRedirects(config.provider != ZtAgentAiProvider.GOOGLE_VERTEX)
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(180, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
