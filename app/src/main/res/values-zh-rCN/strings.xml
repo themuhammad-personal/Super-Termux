@@ -2005,4 +2005,15 @@
     <string name="zt_crash_history_thread">线程: %1$s · 版本: %2$s</string>
     <string name="zt_crash_history_detail_meta">时间: %1$s\n线程: %2$s\n版本: %3$s\n异常: %4$s\n消息: %5$s</string>
 
+
+    <string name="zt_agent_ai_provider_google_vertex">Google Cloud Gemini（OAuth）</string>
+    <string name="zt_agent_ai_vertex_oauth_status_disconnected">Google Cloud 尚未连接。请连接有权访问此 Vertex AI 项目的账号。</string>
+    <string name="zt_agent_ai_vertex_oauth_status_connected">Google Cloud OAuth 访问令牌可用。令牌会在短时间后过期，请按提示重新连接。</string>
+    <string name="zt_agent_ai_vertex_oauth_connect">连接 Google 账号</string>
+    <string name="zt_agent_ai_vertex_oauth_disconnect">断开 Google 账号</string>
+    <string name="zt_agent_ai_vertex_oauth_summary">需要 Google Play 服务、已为此应用包名和签名证书注册的 Android OAuth 客户端、已启用 Vertex AI API 的 Google Cloud 项目，以及该项目的使用权限。请将上方端点 URL 中的 PROJECT_ID 替换为项目 ID。Vertex AI 使用可能产生费用。</string>
+    <string name="zt_agent_ai_vertex_oauth_invalid_endpoint">连接前请输入有效的 Vertex AI URL，并替换 PROJECT_ID。</string>
+    <string name="zt_agent_ai_vertex_oauth_connected_toast">Google Cloud Vertex AI 已连接。</string>
+    <string name="zt_agent_ai_vertex_oauth_disconnected_toast">Google Cloud 授权已断开。</string>
+    <string name="zt_agent_ai_vertex_oauth_failed">Google Cloud 授权失败：%1$s</string>
 </resources>
