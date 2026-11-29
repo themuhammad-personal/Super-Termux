@@ -78,35 +78,45 @@
         </RelativeLayout>
     </androidx.cardview.widget.CardView>
 
+    <!-- Mode switcher: API based Agent  |  official AI websites (Web Chat) -->
     <LinearLayout
         android:id="@+id/ai_panel_mode_tabs"
         android:layout_width="match_parent"
         android:layout_height="40dp"
-        android:layout_marginHorizontal="6dp"
-        android:orientation="horizontal"
+        android:layout_marginStart="3dp"
+        android:layout_marginEnd="3dp"
+        android:background="@drawable/shape_ai_mode_switch_bg"
         android:gravity="center"
-        android:background="@color/color_55000000">
+        android:orientation="horizontal"
+        android:padding="3dp">
 
         <TextView
             android:id="@+id/ai_panel_mode_agent"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="@drawable/selector_ai_mode_tab_bg"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
-            android:text="Agent"
-            android:textColor="@color/white"
-            android:textStyle="bold"
-            android:textSize="13sp" />
+            android:text="@string/zt_ai_mode_agent"
+            android:textColor="@color/selector_ai_mode_tab_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/ai_panel_mode_web"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="@drawable/selector_ai_mode_tab_bg"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
-            android:text="Web Chat"
-            android:textColor="@color/md_grey_500"
-            android:textSize="13sp" />
+            android:text="@string/zt_ai_mode_web"
+            android:textColor="@color/selector_ai_mode_tab_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- 打断条在标题下方文档流中，避免塞进 50dp 标题栏被裁切 -->

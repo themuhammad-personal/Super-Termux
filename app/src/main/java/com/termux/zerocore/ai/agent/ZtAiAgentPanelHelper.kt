@@ -26,6 +26,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.termux.R
 import com.termux.app.TermuxActivity
 import com.termux.view.TerminalView
+import com.termux.zerocore.ai.web.ZtAiWebChatController
 import com.termux.zerocore.utils.SingletonCommunicationUtils
 import io.noties.markwon.Markwon
 import io.noties.markwon.ext.tables.TableAwareMovementMethod
@@ -55,10 +56,9 @@ class ZtAiAgentPanelHelper(
     private val webChatContainer: FrameLayout = panelHost.findViewById(R.id.ai_web_chat_container)
     private val agentModeTab: TextView = panelHost.findViewById(R.id.ai_panel_mode_agent)
     private val webModeTab: TextView = panelHost.findViewById(R.id.ai_panel_mode_web)
-    private val webChat = ZtAiWebChatController(panelCard.context, webChatContainer)
-    private var isWebMode = panelCard.context
-        .getSharedPreferences("zt_ai_web_chat", Context.MODE_PRIVATE)
-        .getBoolean("web_mode", false)
+    /** Browser based chat (official AI websites). Independent from the API agent below. */
+    private val webChat = ZtAiWebChatController(hostActivity, webChatContainer)
+    private var isWebMode = webChat.isWebModeSelected
 
     private val conversationHistory = ZtAgentAiChatStore.load()
     private var chatClient: ZtAgentAiChatClient? = null
@@ -641,35 +641,30 @@ class ZtAiAgentPanelHelper(
     private fun setWebMode(webMode: Boolean) {
         if (isWebMode == webMode) return
         isWebMode = webMode
-        panelCard.context.getSharedPreferences("zt_ai_web_chat", Context.MODE_PRIVATE)
-            .edit().putBoolean("web_mode", webMode).apply()
+        webChat.isWebModeSelected = webMode
         applyWebModeUi()
         if (isPanelShown && panelHost.visibility == View.VISIBLE) {
             if (webMode) {
                 hideInputKeyboard()
-                detachKeyboardListener()
                 webChat.onShown()
             } else {
                 webChat.onHidden()
-                attachKeyboardListener()
                 scrollToBottomDelayed()
             }
         }
         updateStopBarsVisibility()
     }
 
+    /** Agent <-> Web Chat switcher: only visibility/selection changes, no agent state is touched. */
     private fun applyWebModeUi() {
         agentContent.visibility = if (isWebMode) View.GONE else View.VISIBLE
         webChatContainer.visibility = if (isWebMode) View.VISIBLE else View.GONE
-        panelHost.findViewById<View>(R.id.ai_agent_panel_reset).visibility =
-            if (isWebMode) View.GONE else View.VISIBLE
-        panelHost.findViewById<View>(R.id.ai_agent_panel_skills).visibility =
-            if (isWebMode) View.GONE else View.VISIBLE
-        agentModeTab.setTextColor(if (isWebMode) 0xFF9E9E9E.toInt() else android.graphics.Color.WHITE)
-        webModeTab.setTextColor(if (isWebMode) android.graphics.Color.WHITE else 0xFF9E9E9E.toInt())
-        agentModeTab.setBackgroundColor(if (isWebMode) android.graphics.Color.TRANSPARENT else 0xFF315F88.toInt())
-        webModeTab.setBackgroundColor(if (isWebMode) 0xFF315F88.toInt() else android.graphics.Color.TRANSPARENT)
-        if (isWebMode) webChat.initialize()
+        val agentOnlyVisibility = if (isWebMode) View.GONE else View.VISIBLE
+        panelHost.findViewById<View>(R.id.ai_agent_panel_reset).visibility = agentOnlyVisibility
+        panelHost.findViewById<View>(R.id.ai_agent_panel_skills).visibility = agentOnlyVisibility
+        panelHost.findViewById<View>(R.id.ai_agent_panel_settings).visibility = agentOnlyVisibility
+        agentModeTab.isSelected = !isWebMode
+        webModeTab.isSelected = isWebMode
     }
 
     /** 标记 AI 选项卡已展示/隐藏（由右侧栏切换调用）。 */
@@ -677,10 +672,11 @@ class ZtAiAgentPanelHelper(
         isPanelShown = visible
         if (visible) {
             panelHost.visibility = View.VISIBLE
+            // Keyboard lifting is needed in both modes (agent input / website text box).
+            attachKeyboardListener()
             if (isWebMode) {
                 webChat.onShown()
             } else {
-                attachKeyboardListener()
                 scrollToBottomDelayed()
             }
             updateStopBarsVisibility()
@@ -703,6 +699,8 @@ class ZtAiAgentPanelHelper(
     }
 
     fun show(selectedText: String?) {
+        // Terminal selections are context for the API agent, so jump back to Agent mode.
+        if (!TextUtils.isEmpty(selectedText) && isWebMode) setWebMode(false)
         applySelectedText(selectedText)
         onOpenAiTab?.run()
         setPanelTabVisible(true)
@@ -808,6 +806,19 @@ class ZtAiAgentPanelHelper(
     fun minimizeForNavigation() {
         hideInputKeyboard()
     }
+
+    /**
+     * Back key while the drawer is open: lets the embedded website navigate back first.
+     * @return true if the key was consumed.
+     */
+    fun handleBackPressed(): Boolean =
+        isWebMode && isPanelShown && webChat.handleBackPressed()
+
+    fun onHostPause() = webChat.onHostPause()
+
+    fun onHostResume() = webChat.onHostResume()
+
+    fun onHostTrimMemory(level: Int) = webChat.onTrimMemory(level)
 
     /** Release the embedded browser when the hosting Activity is destroyed. */
     fun onHostDestroyed() {

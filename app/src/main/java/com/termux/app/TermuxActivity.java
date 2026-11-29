@@ -436,6 +436,12 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
         Logger.logVerbose(LOG_TAG, "onResume");
 
+        // ZeroTermux add {@
+        if (mAiAgentPanelHelper != null) {
+            mAiAgentPanelHelper.onHostResume();
+        }
+        // @}
+
         if (mIsInvalidState) return;
 
         if (mTermuxTerminalSessionActivityClient != null)
@@ -826,6 +832,11 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         // ZeroTermux add {@
        // if (getDrawer().isDrawerOpen(Gravity.LEFT)) {
        //     getDrawer().closeDrawers();
+        // AI sidebar "Web Chat": let the embedded website go back before closing the drawer
+        if (getDrawer().isOpened() && mAiAgentPanelHelper != null
+            && mAiAgentPanelHelper.handleBackPressed()) {
+            return;
+        }
         if (getDrawer().isOpened()) {
             getDrawer().smoothClose();
         } else {
@@ -833,6 +844,17 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         }
         // @}
     }
+
+    // ZeroTermux add {@
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        // Lets the AI sidebar release its Web Chat WebView when memory is tight
+        if (mAiAgentPanelHelper != null) {
+            mAiAgentPanelHelper.onHostTrimMemory(level);
+        }
+    }
+    // @}
 
     public void finishActivityIfNotFinishing() {
         // prevent duplicate calls to finish() if called from multiple places
@@ -1819,6 +1841,11 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     @Override
     protected void onPause() {
         super.onPause();
+        // ZeroTermux add {@
+        if (mAiAgentPanelHelper != null) {
+            mAiAgentPanelHelper.onHostPause();
+        }
+        // @}
         VideoUtils.getInstance().pause();
         getDrawer().smoothClose();
         if(mInternalPassage && mMainActivity != null) {

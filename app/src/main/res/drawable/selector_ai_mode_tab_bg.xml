@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/shape_ai_mode_tab_selected" android:state_selected="true" />
+    <item>
+        <shape>
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="7dp" />
+        </shape>
+    </item>
+</selector>
