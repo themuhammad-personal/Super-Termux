@@ -77,15 +77,10 @@ class ZtAiWebChatController(
             providerButtons[provider.id] = button
             toolbar.addView(button, LinearLayout.LayoutParams(0, dp(38), 1f))
         }
-        val clearButton = TextView(context).apply {
-            text = "⋮"
-            textSize = 22f
-            gravity = Gravity.CENTER
-            contentDescription = "Clear web login session"
-            setPadding(dp(8), 0, dp(8), 0)
-            setOnClickListener { clearSession() }
-        }
-        toolbar.addView(clearButton, LinearLayout.LayoutParams(dp(36), dp(38)))
+        addToolbarAction(toolbar, "‹", "Go back") { if (webView.canGoBack()) webView.goBack() }
+        addToolbarAction(toolbar, "›", "Go forward") { if (webView.canGoForward()) webView.goForward() }
+        addToolbarAction(toolbar, "↻", "Reload page") { webView.reload() }
+        addToolbarAction(toolbar, "Clear", "Clear web login session") { clearSession() }
         root.addView(toolbar, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
@@ -228,6 +223,22 @@ class ZtAiWebChatController(
             webView.loadUrl(providers.firstOrNull { it.id == selectedId }?.url ?: providers.first().url)
             Toast.makeText(context, "Web login session cleared.", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun addToolbarAction(toolbar: LinearLayout, label: String, description: String, action: () -> Unit) {
+        val button = TextView(context).apply {
+            text = label
+            textSize = if (label.length == 1) 20f else 10f
+            gravity = Gravity.CENTER
+            contentDescription = description
+            setPadding(dp(5), 0, dp(5), 0)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+        toolbar.addView(button, LinearLayout.LayoutParams(
+            if (label == "Clear") dp(42) else dp(30), dp(38)
+        ))
     }
 
     private fun dp(value: Int): Int =
