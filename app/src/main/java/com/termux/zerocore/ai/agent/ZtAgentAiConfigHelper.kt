@@ -25,7 +25,8 @@ object ZtAgentAiConfigHelper {
         val apiKey: String,
         val model: String,
         val systemPrompt: String,
-        val apiFormat: String
+        val apiFormat: String,
+        val bearerToken: String = ""
     )
 
     fun activeProvider(): String {
@@ -41,10 +42,13 @@ object ZtAgentAiConfigHelper {
         return ActiveConfig(
             provider = provider,
             apiUrl = bean.agentAiApiUrl?.takeIf { it.isNotBlank() } ?: defaults.apiUrl,
-            apiKey = bean.agentAiApiKey.orEmpty(),
+            apiKey = if (provider == ZtAgentAiProvider.GOOGLE_VERTEX) "" else bean.agentAiApiKey.orEmpty(),
             model = bean.agentAiModel?.takeIf { it.isNotBlank() } ?: defaults.model,
             systemPrompt = bean.agentAiSystemPrompt.orEmpty(),
-            apiFormat = defaults.apiFormat
+            apiFormat = defaults.apiFormat,
+            bearerToken = if (provider == ZtAgentAiProvider.GOOGLE_VERTEX) {
+                ZtAgentAiGoogleOAuthHelper.accessToken(com.example.xh_lib.utils.UUtils.getContext()).orEmpty()
+            } else ""
         )
     }
 
@@ -248,6 +252,10 @@ object ZtAgentAiConfigHelper {
 
     fun isConfigured(): Boolean {
         val config = loadActiveConfig()
+        if (config.provider == ZtAgentAiProvider.GOOGLE_VERTEX) {
+            return ZtAgentAiGoogleOAuthHelper.isValidVertexEndpoint(config.apiUrl) &&
+                config.model.isNotBlank() && config.bearerToken.isNotBlank()
+        }
         return config.apiUrl.isNotBlank() && config.apiKey.isNotBlank() && config.model.isNotBlank()
     }
 
