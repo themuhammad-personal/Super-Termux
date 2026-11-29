@@ -25,6 +25,7 @@ A separate provider entry, **Google Cloud Gemini (OAuth)**, uses the documented 
 - The Android Keystore creates an AES-GCM key. The short-lived access token is encrypted before it is written to app-private preferences; it is not placed in `ZTUserBean`, provider cache JSON, or logs.
 - OAuth requests are only sent to the validated `aiplatform.googleapis.com` host. Redirect following is disabled for this provider so a bearer token is not forwarded to a redirect destination.
 - The settings screen offers explicit connect and disconnect actions. Disconnect requests scope revocation and clears the local encrypted token.
+- Existing Agent function tools are retained. Their nested schema `type` values are normalized to the uppercase OpenAPI types required by Vertex AI; API-key providers continue receiving the original schema unchanged.
 - Access tokens are short-lived. No refresh token or server authorization code is persisted. When the access token expires, the user must reconnect from AI settings.
 
 ### Required Google Cloud setup
