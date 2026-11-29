@@ -2040,4 +2040,15 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="zt_crash_history_not_found">Record not found or already deleted</string>
     <string name="zt_crash_history_thread">Thread: %1$s · Version: %2$s</string>
     <string name="zt_crash_history_detail_meta">Time: %1$s\nThread: %2$s\nVersion: %3$s\nException: %4$s\nMessage: %5$s</string>
+
+    <string name="zt_agent_ai_provider_google_vertex">Google Cloud Gemini (OAuth)</string>
+    <string name="zt_agent_ai_vertex_oauth_status_disconnected">Google Cloud belum terhubung. Hubungkan akun yang memiliki akses ke project Vertex AI Anda.</string>
+    <string name="zt_agent_ai_vertex_oauth_status_connected">Token OAuth Google Cloud tersedia. Token akan kedaluwarsa; hubungkan ulang saat diminta.</string>
+    <string name="zt_agent_ai_vertex_oauth_connect">Hubungkan akun Google</string>
+    <string name="zt_agent_ai_vertex_oauth_disconnect">Putuskan akun Google</string>
+    <string name="zt_agent_ai_vertex_oauth_summary">Memerlukan Google Play services, klien OAuth Android yang terdaftar untuk paket dan sertifikat penandatanganan aplikasi ini, project Google Cloud dengan Vertex AI API aktif, serta izin ke project tersebut. Ganti PROJECT_ID pada URL endpoint di atas. Penggunaan Vertex AI dapat dikenai biaya.</string>
+    <string name="zt_agent_ai_vertex_oauth_invalid_endpoint">Masukkan URL Vertex AI yang valid dan ganti PROJECT_ID sebelum menghubungkan.</string>
+    <string name="zt_agent_ai_vertex_oauth_connected_toast">Google Cloud Vertex AI terhubung.</string>
+    <string name="zt_agent_ai_vertex_oauth_disconnected_toast">Otorisasi Google Cloud diputuskan.</string>
+    <string name="zt_agent_ai_vertex_oauth_failed">Otorisasi Google Cloud gagal: %1$s</string>
 </resources>
