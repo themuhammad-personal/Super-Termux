@@ -22,7 +22,7 @@ A separate provider entry, **Google Cloud Gemini (OAuth)**, uses the documented 
   `https://aiplatform.googleapis.com/v1/projects/{PROJECT_ID}/locations/global/endpoints/openapi/chat/completions`.
 - The default URL contains `PROJECT_ID`; replace it with the Google Cloud project ID before connecting.
 - The model default is `google/gemini-3.8-flash`.
-- The Android Keystore creates an AES-GCM key. The short-lived access token is encrypted before it is written to app-private preferences; it is not placed in `ZTUserBean`, provider cache JSON, or logs.
+- The Android Keystore creates an AES-GCM key. The short-lived access token is encrypted before it is written to app-private preferences; it is not placed in `ZTUserBean`, provider cache JSON, the cached active configuration object, or logs. The chat client decrypts it from the secure store immediately before each request.
 - OAuth requests are only sent to the validated `aiplatform.googleapis.com` host. Redirect following is disabled for this provider so a bearer token is not forwarded to a redirect destination.
 - The settings screen offers explicit connect and disconnect actions. Disconnect requests scope revocation and clears the local encrypted token.
 - Existing Agent function tools are retained. Their nested schema `type` values are normalized to the uppercase OpenAPI types required by Vertex AI; API-key providers continue receiving the original schema unchanged.
